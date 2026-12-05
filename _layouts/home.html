@@ -53,21 +53,29 @@ refactor: true
       <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
         {% assign card_body_col = '12' %}
 
-        {% if post.image %}
-          {% assign src = post.image.path | default: post.image %}
+        {% assign thumbnail = post.image %}
+        {% if thumbnail == nil or thumbnail == empty %}
+          {% assign thumbnail = post.content | first_post_image %}
+        {% endif %}
+
+        {% if thumbnail %}
+          {% assign src = thumbnail.path | default: thumbnail %}
+          {% assign scheme_relative = src | slice: 0, 2 %}
+          {% if scheme_relative == '//' %}
+            {% assign src = src | prepend: 'https:' %}
+          {% endif %}
           {% capture src %}{% include media-url.html src=src subpath=post.media_subpath %}{% endcapture %}
 
-          {% assign alt = post.image.alt | xml_escape | default: 'Preview Image' %}
-
+          {% assign alt = thumbnail.alt | default: 'Preview Image' %}
           {% assign lqip = null %}
 
-          {% if post.image.lqip %}
-            {% capture lqip_url %}{% include media-url.html src=post.image.lqip subpath=post.media_subpath %}{% endcapture %}
+          {% if thumbnail.lqip %}
+            {% capture lqip_url %}{% include media-url.html src=thumbnail.lqip subpath=post.media_subpath %}{% endcapture %}
             {% assign lqip = 'lqip="' | append: lqip_url | append: '"' %}
           {% endif %}
 
           <div class="col-md-5">
-            <img src="{{ src }}" alt="{{ alt }}" {{ lqip }}>
+            <img src="{{ src | escape_once }}" alt="{{ alt | escape_once }}" {{ lqip }}>
           </div>
 
           {% assign card_body_col = '7' %}
